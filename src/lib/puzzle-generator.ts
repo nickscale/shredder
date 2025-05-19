@@ -1,3 +1,4 @@
+
 export interface WordEntry {
   text: string;
   originalText: string;
@@ -12,16 +13,24 @@ export interface PuzzleGenerationResult {
   unplacedWords: string[];
 }
 
-const DIRECTIONS = [
-  { name: 'H_LR', dr: 0, dc: 1 },  // Horizontal Left-to-Right
-  { name: 'H_RL', dr: 0, dc: -1 }, // Horizontal Right-to-Left
-  { name: 'V_TB', dr: 1, dc: 0 },  // Vertical Top-to-Bottom
-  { name: 'V_BT', dr: -1, dc: 0 }, // Vertical Bottom-to-Top
-  { name: 'D_TLBR', dr: 1, dc: 1 },   // Diagonal TopLeft-to-BottomRight
-  { name: 'D_TRBL', dr: 1, dc: -1 },  // Diagonal TopRight-to-BottomLeft
-  { name: 'D_BRTL', dr: -1, dc: -1 },  // Diagonal BottomRight-to-TopLeft
-  { name: 'D_BLTR', dr: -1, dc: 1 }   // Diagonal BottomLeft-to-TopRight
+// const DIRECTIONS = [
+//   { name: 'H_LR', dr: 0, dc: 1 },  // Horizontal Left-to-Right
+//   { name: 'H_RL', dr: 0, dc: -1 }, // Horizontal Right-to-Left
+//   { name: 'V_TB', dr: 1, dc: 0 },  // Vertical Top-to-Bottom
+//   { name: 'V_BT', dr: -1, dc: 0 }, // Vertical Bottom-to-Top
+//   { name: 'D_TLBR', dr: 1, dc: 1 },   // Diagonal TopLeft-to-BottomRight
+//   { name: 'D_TRBL', dr: 1, dc: -1 },  // Diagonal TopRight-to-BottomLeft
+//   { name: 'D_BRTL', dr: -1, dc: -1 },  // Diagonal BottomRight-to-TopLeft
+//   { name: 'D_BLTR', dr: -1, dc: 1 }   // Diagonal BottomLeft-to-TopRight
+// ];
+
+const FORWARD_DIRECTIONS = [
+  { name: 'H_LR', dr: 0, dc: 1 },    // Horizontal Left-to-Right
+  { name: 'V_TB', dr: 1, dc: 0 },    // Vertical Top-to-Bottom
+  { name: 'D_TLBR', dr: 1, dc: 1 },  // Diagonal TopLeft-to-BottomRight
+  { name: 'D_TRBL', dr: 1, dc: -1 }  // Diagonal TopRight-to-BottomLeft (row increases, col decreases)
 ];
+
 
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
@@ -92,22 +101,22 @@ export function generatePuzzle(
   const unplacedWords: string[] = [];
 
   // Shuffle directions to try them in random order
-  const shuffledDirections = [...DIRECTIONS].sort(() => Math.random() - 0.5);
+  const shuffledDirections = [...FORWARD_DIRECTIONS].sort(() => Math.random() - 0.5);
 
   for (const originalWord of validWords) {
     let placed = false;
     for (let attempt = 0; attempt < maxAttemptsPerWord; attempt++) {
       const direction = shuffledDirections[attempt % shuffledDirections.length];
-      const wordToPlace = originalWord; // Could add reversed words option here
+      const wordToPlace = originalWord; 
 
       // Calculate valid starting positions
       let r_start_range = [0, gridSize -1];
       let c_start_range = [0, gridSize -1];
 
       if (direction.dr === 1) r_start_range[1] = gridSize - wordToPlace.length;
-      if (direction.dr === -1) r_start_range[0] = wordToPlace.length - 1;
+      if (direction.dr === -1) r_start_range[0] = wordToPlace.length - 1; // Should not happen with FORWARD_DIRECTIONS
       if (direction.dc === 1) c_start_range[1] = gridSize - wordToPlace.length;
-      if (direction.dc === -1) c_start_range[0] = wordToPlace.length - 1;
+      if (direction.dc === -1) c_start_range[0] = wordToPlace.length - 1; // Can happen with D_TRBL
       
       const r = Math.floor(Math.random() * (r_start_range[1] - r_start_range[0] + 1)) + r_start_range[0];
       const c = Math.floor(Math.random() * (c_start_range[1] - c_start_range[0] + 1)) + c_start_range[0];
