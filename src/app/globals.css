@@ -2,6 +2,14 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: 'Coral Pixels';
+  src: url('/fonts/CoralPixels-Regular.woff2') format('woff2'); /* Ensure CoralPixels-Regular.woff2 is in public/fonts/ */
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
 @layer base {
   :root {
     --background: 267 15% 15%; /* Dark muted purple background */

@@ -144,7 +144,7 @@ export default function HomePage() {
       <header className="mb-8 text-center">
         <div className="inline-flex items-center gap-3 mb-2">
          <BookOpenText className="h-12 w-12 text-primary" />
-          <h1 className="text-5xl font-bold text-primary">SiteShredder</h1>
+          <h1 className="text-5xl font-bold text-primary font-coralpixels">SiteShredder</h1>
         </div>
         <p className="text-lg text-muted-foreground">
           Turn any webpage into a wordsearch
