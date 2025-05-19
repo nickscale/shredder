@@ -8,7 +8,7 @@ import { WordList } from '@/components/word-search/WordList';
 import { extractMeaningfulWords, type ExtractMeaningfulWordsInput } from '@/ai/flows/extract-meaningful-words';
 import { generatePuzzle, type PuzzleGenerationResult } from '@/lib/puzzle-generator';
 import { Card, CardContent } from '@/components/ui/card';
-import { AlertTriangle, BookOpenText, Loader2 } from 'lucide-react';
+import { AlertTriangle, Loader2 } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 
 const REQUIRED_WORDS_FOR_PUZZLE = 10;
@@ -143,8 +143,7 @@ export default function HomePage() {
     <main className="flex flex-col items-center min-h-screen p-4 md:p-8 lg:p-12 bg-background text-foreground selection:bg-primary/30">
       <header className="mb-8 text-center">
         <div className="inline-flex items-center gap-3 mb-2">
-         <BookOpenText className="h-12 w-12 text-primary" />
-          <h1 className="text-5xl font-bold text-primary font-coralpixels">SiteShredder</h1>
+          <h1 className="text-6xl font-bold text-primary font-coralpixels">SiteShredder</h1>
         </div>
         <p className="text-lg text-muted-foreground">
           Turn any webpage into a wordsearch
