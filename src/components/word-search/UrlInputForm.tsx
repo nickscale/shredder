@@ -7,7 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Form, FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Loader2, SearchCode } from 'lucide-react';
 
@@ -39,7 +39,7 @@ export const UrlInputForm: FC<UrlInputFormProps> = ({ onSubmit, isLoading }) => 
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-2xl text-primary">
           <SearchCode className="h-8 w-8" />
-          Enter Webpage URL
+          {/* Text "Enter Webpage URL" removed */}
         </CardTitle>
       </CardHeader>
       <CardContent>
@@ -54,7 +54,7 @@ export const UrlInputForm: FC<UrlInputFormProps> = ({ onSubmit, isLoading }) => 
               name="url"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Webpage URL</FormLabel>
+                  {/* <FormLabel>Webpage URL</FormLabel>  Removed FormLabel */}
                   <FormControl>
                     <Input
                       placeholder="https://example.com"
