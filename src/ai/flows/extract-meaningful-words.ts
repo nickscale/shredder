@@ -34,6 +34,7 @@ const prompt = ai.definePrompt({
   prompt: `You are an expert content analyst. Your task is to extract meaningful and relevant keywords from the content of the webpage specified by the URL.
 
 Please analyze the entire text content of the page. Identify words that are central to the main topic, filtering out common words (like 'the', 'a', 'is') and any HTML tags or code.
+Prioritize extracting words that are distinctive or less common, while still being relevant to the page's core subject matter. Avoid overly generic terms if more specific alternatives are available.
 Aim to extract a comprehensive list of keywords. If the page has sufficient content, please provide at least 50 to 100 keywords.
 
 {{#if excludedWords.length}}
