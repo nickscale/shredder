@@ -17,6 +17,7 @@ const PREFERRED_DIRECTIONS = [
   { name: 'H_LR', dr: 0, dc: 1 },    // Horizontal Left-to-Right
   { name: 'V_TB', dr: 1, dc: 0 },    // Vertical Top-to-Bottom
   { name: 'D_TLBR', dr: 1, dc: 1 },  // Diagonal TopLeft-to-BottomRight
+  // { name: 'D_TRBL', dr: 1, dc: -1 }, // Diagonal TopRight-to-BottomLeft - Temporarily removed for simplicity, can be added back
 ];
 
 
@@ -61,24 +62,34 @@ function placeWordInGrid(
 }
 
 export function generatePuzzle(
-  words: string[], 
-  minWordLength = 4, 
-  maxAttemptsPerWord = 100 
+  words: string[],
+  minWordLength = 4,
+  maxAttemptsPerWord = 100
 ): PuzzleGenerationResult {
   const validWords = words
-    .map(w => w.toUpperCase().replace(/[^A-Z]/g, '')) 
+    .map(w => w.toUpperCase().replace(/[^A-Z]/g, ''))
     .filter(w => w.length >= minWordLength)
-    .sort((a, b) => b.length - a.length); 
+    .sort((a, b) => b.length - a.length);
 
   if (validWords.length === 0) {
     return { grid: [], placedWords: [], unplacedWords: words };
   }
 
   const longestWordLength = validWords[0].length;
+  
+  // New calculation for potentially smaller grid
+  const totalLetters = validWords.reduce((sum, word) => sum + word.length, 0);
+  // Grid must be large enough for the longest word, plus a minimal buffer
+  const estimatedSizeForLongestWord = longestWordLength + 1; 
+  // Estimate size based on total letters. The factor 1.6 is heuristic: sqrt(totalLetters * (1/density_factor)).
+  // Assumes words might effectively occupy around 60-65% of cells if letters could be perfectly packed.
+  // A smaller factor makes the grid tighter.
+  const estimatedSizeFromDensity = Math.ceil(Math.sqrt(totalLetters * 1.6)); 
+  
   const gridSize = Math.max(
-    10, 
-    longestWordLength + 2, 
-    Math.ceil(Math.sqrt(validWords.length * longestWordLength * 0.8)) + 3 
+    8, // A smaller absolute minimum grid size (e.g., for few short words)
+    estimatedSizeForLongestWord, 
+    estimatedSizeFromDensity
   );
   
   const grid: (string | null)[][] = Array(gridSize)
@@ -90,34 +101,29 @@ export function generatePuzzle(
 
   for (const processedWord of validWords) {
     let placed = false;
-    const wordToPlace = processedWord; 
-    // Shuffle directions for each word to ensure variety in attempts
+    const wordToPlace = processedWord;
     const directionsShuffledForThisWord = [...PREFERRED_DIRECTIONS].sort(() => Math.random() - 0.5);
 
     for (const direction of directionsShuffledForThisWord) {
-      // Allocate a portion of attempts for this specific direction
       const attemptsPerDirection = Math.ceil(maxAttemptsPerWord / PREFERRED_DIRECTIONS.length);
       
       for (let attempt = 0; attempt < attemptsPerDirection; attempt++) {
-        // Determine valid starting row range based on direction
         let rMin = 0, rMax = gridSize - 1;
-        if (direction.dr > 0) { // Word extends downwards
+        if (direction.dr > 0) { 
           rMax = gridSize - wordToPlace.length;
-        } else if (direction.dr < 0) { // Word extends upwards (not currently in PREFERRED_DIRECTIONS)
+        } else if (direction.dr < 0) { 
           rMin = wordToPlace.length - 1;
         }
 
-        // Determine valid starting column range based on direction
         let cMin = 0, cMax = gridSize - 1;
-        if (direction.dc > 0) { // Word extends to the right
+        if (direction.dc > 0) { 
           cMax = gridSize - wordToPlace.length;
-        } else if (direction.dc < 0) { // Word extends to the left (not currently in PREFERRED_DIRECTIONS)
+        } else if (direction.dc < 0) { 
           cMin = wordToPlace.length - 1;
         }
         
-        // If the word cannot fit in this direction (e.g., word longer than adjusted grid dimension for this direction)
         if (rMin > rMax || cMin > cMax) {
-          break; // No point in trying more attempts for this direction if it fundamentally doesn't fit
+          break; 
         }
 
         const r = Math.floor(Math.random() * (rMax - rMin + 1)) + rMin;
@@ -126,8 +132,8 @@ export function generatePuzzle(
         if (canPlaceWord(grid, wordToPlace, r, c, direction)) {
           placeWordInGrid(grid, wordToPlace, r, c, direction);
           placedWordsEntries.push({
-            text: wordToPlace, 
-            originalText: processedWord, 
+            text: wordToPlace,
+            originalText: processedWord,
             start: { r, c },
             end: {
               r: r + (wordToPlace.length - 1) * direction.dr,
@@ -136,15 +142,15 @@ export function generatePuzzle(
             direction: direction.name,
           });
           placed = true;
-          break; // Word placed, break from attempts for this direction
+          break; 
         }
       }
       if (placed) {
-        break; // Word placed, break from trying other directions for this word
+        break; 
       }
     }
     if (!placed) {
-      unplacedWords.push(processedWord); 
+      unplacedWords.push(processedWord);
     }
   }
 
