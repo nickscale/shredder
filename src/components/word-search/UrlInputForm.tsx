@@ -1,3 +1,4 @@
+
 "use client";
 
 import type { FC } from 'react';
@@ -51,13 +52,23 @@ export const UrlInputForm: FC<UrlInputFormProps> = ({ onSubmit, isLoading }) => 
                 <FormItem>
                   <FormLabel>Webpage URL</FormLabel>
                   <FormControl>
-                    <Input placeholder="https://example.com" {...field} disabled={isLoading} />
+                    <Input
+                      placeholder="https://example.com"
+                      {...field}
+                      disabled={isLoading}
+                      suppressHydrationWarning={true}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
-            <Button type="submit" className="w-full" disabled={isLoading}>
+            <Button
+              type="submit"
+              className="w-full"
+              disabled={isLoading}
+              suppressHydrationWarning={true}
+            >
               {isLoading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
