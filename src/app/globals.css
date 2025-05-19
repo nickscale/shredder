@@ -4,55 +4,6 @@
 
 @layer base {
   :root {
-    --background: 270 17% 95%; /* Off-white #F2F0F4 */
-    --foreground: 267 15% 25%; /* Dark muted purple for text */
-
-    --card: 0 0% 100%; /* White card for contrast */
-    --card-foreground: 267 15% 25%;
-
-    --popover: 0 0% 100%;
-    --popover-foreground: 267 15% 25%;
-
-    --primary: 267 28% 61%; /* Muted purple #9D7CBF */
-    --primary-foreground: 0 0% 100%; /* White text on primary */
-
-    --secondary: 267 20% 85%; /* Lighter muted purple for secondary elements */
-    --secondary-foreground: 267 28% 61%;
-
-    --muted: 267 15% 80%;
-    --muted-foreground: 267 10% 50%;
-
-    --accent: 197 27% 60%; /* Soft blue #7BA8B8 for highlighting */
-    --accent-foreground: 0 0% 100%; /* White text on accent */
-
-    --destructive: 0 72% 51%; /* Standard destructive red */
-    --destructive-foreground: 0 0% 98%;
-
-    --border: 267 10% 80%;
-    --input: 267 10% 85%;
-    --ring: 267 28% 61%; /* Muted purple for focus rings */
-
-    --radius: 0.5rem;
-
-    /* Chart colors (keeping defaults, can be adjusted if charts are used) */
-    --chart-1: 12 76% 61%;
-    --chart-2: 173 58% 39%;
-    --chart-3: 197 37% 24%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
-    
-    /* Sidebar variables (keeping defaults from shadcn/ui) */
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 240 5.3% 26.1%;
-    --sidebar-primary: 240 5.9% 10%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 240 4.8% 95.9%;
-    --sidebar-accent-foreground: 240 5.9% 10%;
-    --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
-  }
-
-  .dark {
     --background: 267 15% 15%; /* Dark muted purple background */
     --foreground: 270 17% 85%; /* Light off-white text */
 
@@ -80,14 +31,16 @@
     --border: 267 10% 30%;
     --input: 267 10% 35%;
     --ring: 267 28% 71%;
-    
+
+    --radius: 0.5rem;
+
     /* Chart colors (dark theme adjustments, can be fine-tuned) */
     --chart-1: 220 70% 50%;
     --chart-2: 160 60% 45%;
     --chart-3: 30 80% 55%;
     --chart-4: 280 65% 60%;
     --chart-5: 340 75% 55%;
-
+    
     /* Sidebar variables (dark theme adjustments) */
     --sidebar-background: 240 5.9% 10%;
     --sidebar-foreground: 240 4.8% 95.9%;
@@ -98,6 +51,55 @@
     --sidebar-border: 240 3.7% 15.9%;
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
+
+  .dark {
+    /* These values are now the default. You can define a light theme here if needed, or an alternative dark theme. */
+    /* For now, let's set it to the original light theme values if a .dark class is ever removed dynamically, or for future use */
+    --background: 270 17% 95%; /* Off-white #F2F0F4 */
+    --foreground: 267 15% 25%; /* Dark muted purple for text */
+
+    --card: 0 0% 100%; /* White card for contrast */
+    --card-foreground: 267 15% 25%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 267 15% 25%;
+
+    --primary: 267 28% 61%; /* Muted purple #9D7CBF */
+    --primary-foreground: 0 0% 100%; /* White text on primary */
+
+    --secondary: 267 20% 85%; /* Lighter muted purple for secondary elements */
+    --secondary-foreground: 267 28% 61%;
+
+    --muted: 267 15% 80%;
+    --muted-foreground: 267 10% 50%;
+
+    --accent: 197 27% 60%; /* Soft blue #7BA8B8 for highlighting */
+    --accent-foreground: 0 0% 100%; /* White text on accent */
+
+    --destructive: 0 72% 51%; /* Standard destructive red */
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 267 10% 80%;
+    --input: 267 10% 85%;
+    --ring: 267 28% 61%; /* Muted purple for focus rings */
+    
+    /* Chart colors (keeping defaults, can be adjusted if charts are used) */
+    --chart-1: 12 76% 61%;
+    --chart-2: 173 58% 39%;
+    --chart-3: 197 37% 24%;
+    --chart-4: 43 74% 66%;
+    --chart-5: 27 87% 67%;
+
+    /* Sidebar variables (keeping defaults from shadcn/ui) */
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 240 5.9% 10%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 240 4.8% 95.9%;
+    --sidebar-accent-foreground: 240 5.9% 10%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
 }
 
 @layer base {
@@ -106,6 +108,6 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-family: var(--font-lora), Georgia, serif;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
   }
 }

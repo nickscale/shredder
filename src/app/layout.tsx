@@ -1,13 +1,6 @@
 import type { Metadata } from 'next';
-import { Lora } from 'next/font/google';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
-
-const lora = Lora({
-  subsets: ['latin'],
-  variable: '--font-lora',
-  display: 'swap',
-});
 
 export const metadata: Metadata = {
   title: 'WebSearch Puzzle',
@@ -21,7 +14,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${lora.variable} font-serif antialiased`}>
+      <body className={`antialiased`}>
         {children}
         <Toaster />
       </body>

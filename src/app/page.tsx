@@ -12,7 +12,7 @@ import { AlertTriangle, BookOpenText, Loader2 } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 
 const REQUIRED_WORDS_FOR_PUZZLE = 10;
-const MAX_WORDS_TO_PROCESS_FROM_AI = 100; // Increased from 50
+const MAX_WORDS_TO_PROCESS_FROM_AI = 100; 
 const MIN_WORD_LENGTH = 4;
 
 export default function HomePage() {
@@ -90,7 +90,6 @@ export default function HomePage() {
 
       setPuzzleData(generatedPuzzle);
       
-      // Only add successfully placed words to the exclusion list
       const newUsedWordsForUrl = new Set([...currentExcludedWordsSet, ...generatedPuzzle.placedWords.map(pw => pw.originalText)]);
       setUsedWordsByUrl(prev => ({
         ...prev,
@@ -141,7 +140,7 @@ export default function HomePage() {
   const wordsForGridCheck = puzzleData?.placedWords || [];
 
   return (
-    <main className="flex flex-col items-center min-h-screen p-4 md:p-8 lg:p-12 bg-background text-foreground font-serif selection:bg-primary/30">
+    <main className="flex flex-col items-center min-h-screen p-4 md:p-8 lg:p-12 bg-background text-foreground selection:bg-primary/30">
       <header className="mb-8 text-center">
         <div className="inline-flex items-center gap-3 mb-2">
          <BookOpenText className="h-12 w-12 text-primary" />
