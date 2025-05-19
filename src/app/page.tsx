@@ -12,8 +12,8 @@ import { AlertTriangle, BookOpenText, Loader2 } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 
 const REQUIRED_WORDS_FOR_PUZZLE = 10;
-const MAX_WORDS_TO_PROCESS_FROM_AI = 25; // How many words to initially take from AI for filtering
-const MIN_WORD_LENGTH = 4; // Changed from 3 to 4
+const MAX_WORDS_TO_PROCESS_FROM_AI = 50; // Increased from 20
+const MIN_WORD_LENGTH = 4;
 
 export default function HomePage() {
   const [isLoading, setIsLoading] = useState(false);
@@ -50,13 +50,13 @@ export default function HomePage() {
       }
 
       const processedWords = extractedRawWords
-        .map(word => word.trim().toUpperCase()) // Convert to uppercase for consistent processing
-        .filter(word => word.length >= MIN_WORD_LENGTH && /^[A-Z]+$/.test(word)) // Letters only, min length 4
+        .map(word => word.trim().toUpperCase()) 
+        .filter(word => word.length >= MIN_WORD_LENGTH && /^[A-Z]+$/.test(word)) 
         .filter((word, index, self) => self.indexOf(word) === index) 
         .slice(0, MAX_WORDS_TO_PROCESS_FROM_AI);
 
       if (processedWords.length < REQUIRED_WORDS_FOR_PUZZLE) {
-        const msg = `Could not extract at least ${REQUIRED_WORDS_FOR_PUZZLE} suitable words (found ${processedWords.length}). Words must be at least ${MIN_WORD_LENGTH} letters long and contain only letters. Try a different URL or a page with more text content.`;
+        const msg = `Could not extract at least ${REQUIRED_WORDS_FOR_PUZZLE} suitable words (found ${processedWords.length} after filtering ${extractedRawWords.length} initial words). Words must be at least ${MIN_WORD_LENGTH} letters long and contain only letters. Try a different URL or a page with more text content.`;
         setErrorMessage(msg);
         toast({
           title: "Extraction Insufficient",
@@ -77,7 +77,7 @@ export default function HomePage() {
       const generatedPuzzle = generatePuzzle(wordsForPuzzleGeneration, MIN_WORD_LENGTH);
       
       if (generatedPuzzle.placedWords.length < REQUIRED_WORDS_FOR_PUZZLE) {
-        const msg = `Failed to create a puzzle with ${REQUIRED_WORDS_FOR_PUZZLE} words (placed ${generatedPuzzle.placedWords.length}). The words might be too long or complex to fit, or not enough suitable words were found. Ensure words are at least ${MIN_WORD_LENGTH} letters and only contain letters. Try a different URL or generate again.`;
+        const msg = `Failed to create a puzzle with ${REQUIRED_WORDS_FOR_PUZZLE} words (placed ${generatedPuzzle.placedWords.length}). The words might be too long or complex to fit. Ensure words are at least ${MIN_WORD_LENGTH} letters and only contain letters. Try a different URL or generate again.`;
         setErrorMessage(msg);
          toast({
           title: "Puzzle Generation Failed",
@@ -88,11 +88,8 @@ export default function HomePage() {
         return;
       }
 
-      // If puzzle generation was successful with the required number of words
       setPuzzleData(generatedPuzzle);
       
-      // Update used words for this URL with the words successfully placed in the puzzle
-      // These are already uppercase and letters-only due to prior processing
       const newUsedWordsForUrl = new Set([...currentExcludedWordsSet, ...generatedPuzzle.placedWords.map(pw => pw.originalText)]);
       setUsedWordsByUrl(prev => ({
         ...prev,
@@ -193,3 +190,5 @@ export default function HomePage() {
     </main>
   );
 }
+
+    
