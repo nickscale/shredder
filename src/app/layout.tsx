@@ -3,7 +3,7 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 
 export const metadata: Metadata = {
-  title: 'WebSearch Puzzle',
+  title: 'SiteShredder',
   description: 'Create a word search puzzle from any webpage.',
 };
 
