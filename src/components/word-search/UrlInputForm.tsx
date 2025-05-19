@@ -44,7 +44,11 @@ export const UrlInputForm: FC<UrlInputFormProps> = ({ onSubmit, isLoading }) => 
       </CardHeader>
       <CardContent>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-6">
+          <form
+            onSubmit={form.handleSubmit(handleSubmit)}
+            className="space-y-6"
+            suppressHydrationWarning={true}
+          >
             <FormField
               control={form.control}
               name="url"
