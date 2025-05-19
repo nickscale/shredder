@@ -11,6 +11,10 @@ import { Card, CardContent } from '@/components/ui/card';
 import { AlertTriangle, BookOpenText, Loader2 } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 
+const REQUIRED_WORDS_FOR_PUZZLE = 10;
+const MAX_WORDS_TO_PROCESS_FROM_AI = 25; // How many words to initially take from AI for filtering
+const MIN_WORD_LENGTH = 3;
+
 export default function HomePage() {
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -34,77 +38,74 @@ export default function HomePage() {
       const { words: extractedRawWords } = await extractMeaningfulWords(aiInput);
       
       if (!extractedRawWords || extractedRawWords.length === 0) {
-        setErrorMessage("No meaningful words could be extracted from the webpage, or all meaningful words have been used. Try a different URL or reset if you want to see previous words again.");
+        const msg = "No meaningful words could be extracted from the webpage. This might happen if all unique words have been used or the page has limited text. Try a different URL.";
+        setErrorMessage(msg);
         toast({
           title: "Extraction Failed",
-          description: "No new meaningful words found.",
+          description: msg,
           variant: "destructive",
         });
         setIsLoading(false);
         return;
       }
 
-      const minWordLength = 3;
-      const maxWords = 25; 
       const processedWords = extractedRawWords
         .map(word => word.trim().toUpperCase())
-        .filter(word => word.length >= minWordLength && /^[A-Z]+$/.test(word)) 
+        .filter(word => word.length >= MIN_WORD_LENGTH && /^[A-Z]+$/.test(word)) 
         .filter((word, index, self) => self.indexOf(word) === index) 
-        .slice(0, maxWords);
+        .slice(0, MAX_WORDS_TO_PROCESS_FROM_AI);
 
-      if (processedWords.length === 0) {
-        setErrorMessage(`No words longer than ${minWordLength-1} letters found after filtering. Try a different URL or page with more text content.`);
+      if (processedWords.length < REQUIRED_WORDS_FOR_PUZZLE) {
+        const msg = `Could not extract at least ${REQUIRED_WORDS_FOR_PUZZLE} suitable words (found ${processedWords.length}). Try a different URL or a page with more text content.`;
+        setErrorMessage(msg);
         toast({
-          title: "Processing Failed",
-          description: `No suitable words found after filtering.`,
+          title: "Extraction Insufficient",
+          description: msg,
           variant: "destructive",
         });
         setIsLoading(false);
         return;
       }
       
-      toast({
-          title: "Words Extracted!",
-          description: `${processedWords.length} words ready for puzzle generation.`,
-      });
+      const wordsForPuzzleGeneration = processedWords.slice(0, REQUIRED_WORDS_FOR_PUZZLE);
 
-      // Update used words for this URL
-      const newUsedWordsForUrl = new Set([...currentExcludedWordsSet, ...processedWords]);
+      toast({
+          title: "Words Ready",
+          description: `Attempting to generate puzzle with ${wordsForPuzzleGeneration.length} words.`,
+      });
+      
+      const generatedPuzzle = generatePuzzle(wordsForPuzzleGeneration, MIN_WORD_LENGTH);
+      
+      if (generatedPuzzle.placedWords.length < REQUIRED_WORDS_FOR_PUZZLE) {
+        const msg = `Failed to create a puzzle with ${REQUIRED_WORDS_FOR_PUZZLE} words (placed ${generatedPuzzle.placedWords.length}). The words might be too long or complex to fit. Try a different URL or generate again.`;
+        setErrorMessage(msg);
+         toast({
+          title: "Puzzle Generation Failed",
+          description: msg,
+          variant: "destructive",
+        });
+        setIsLoading(false);
+        return;
+      }
+
+      // If puzzle generation was successful with the required number of words
+      setPuzzleData(generatedPuzzle);
+      
+      // Update used words for this URL with the words successfully placed in the puzzle
+      const newUsedWordsForUrl = new Set([...currentExcludedWordsSet, ...generatedPuzzle.placedWords.map(pw => pw.originalText)]);
       setUsedWordsByUrl(prev => ({
         ...prev,
         [url]: newUsedWordsForUrl,
       }));
 
-      const generatedPuzzle = generatePuzzle(processedWords, minWordLength);
-      
-      if (generatedPuzzle.placedWords.length === 0) {
-        setErrorMessage("Could not generate a puzzle with the extracted words. This can happen if words are too long or too many for a reasonable grid size.");
-         toast({
-          title: "Puzzle Generation Failed",
-          description: "Could not place any words in the puzzle.",
-          variant: "destructive",
-        });
-        setIsLoading(false);
-        return;
-      }
-
-      setPuzzleData(generatedPuzzle);
-      if (generatedPuzzle.unplacedWords.length > 0) {
-        toast({
-            title: "Puzzle Generated with Some Skips",
-            description: `${generatedPuzzle.unplacedWords.length} words couldn't be placed.`,
-            variant: "default",
-        });
-      } else {
-         toast({
-            title: "Puzzle Generated Successfully!",
-            description: `Find all ${generatedPuzzle.placedWords.length} words.`,
-        });
-      }
+      toast({
+          title: "Puzzle Generated Successfully!",
+          description: `Find all ${generatedPuzzle.placedWords.length} words.`,
+      });
 
     } catch (error) {
       console.error("Error generating puzzle:", error);
-      let message = "An unexpected error occurred.";
+      let message = "An unexpected error occurred while creating your puzzle.";
       if (error instanceof Error) {
         message = error.message;
       }
