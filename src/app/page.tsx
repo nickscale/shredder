@@ -51,7 +51,7 @@ export default function HomePage() {
 
       const processedWords = extractedRawWords
         .map(word => word.trim().toUpperCase())
-        .filter(word => word.length >= MIN_WORD_LENGTH && /^[A-Z]+$/.test(word)) 
+        .filter(word => word.length >= MIN_WORD_LENGTH && /^[A-Z0-9]+$/.test(word)) // Allow alphanumeric words
         .filter((word, index, self) => self.indexOf(word) === index) 
         .slice(0, MAX_WORDS_TO_PROCESS_FROM_AI);
 
