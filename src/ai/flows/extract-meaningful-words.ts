@@ -1,3 +1,4 @@
+
 // src/ai/flows/extract-meaningful-words.ts
 'use server';
 /**
@@ -29,9 +30,11 @@ const prompt = ai.definePrompt({
   name: 'extractMeaningfulWordsPrompt',
   input: {schema: ExtractMeaningfulWordsInputSchema},
   output: {schema: ExtractMeaningfulWordsOutputSchema},
-  prompt: `You are an expert content analyst. Your task is to extract the most meaningful and relevant keywords from the content of a webpage.
+  prompt: `You are an expert content analyst. Your task is to extract meaningful and relevant keywords from the content of a webpage.
 
   Consider the context of the webpage and identify words that are central to the main topic, filtering out common words and HTML tags.
+
+  If you are asked to process the same URL multiple times, try to provide a varied selection of keywords each time, while still prioritizing relevance.
 
   Return a JSON array containing only the meaningful keywords.
 
@@ -49,3 +52,4 @@ const extractMeaningfulWordsFlow = ai.defineFlow(
     return output!;
   }
 );
+
