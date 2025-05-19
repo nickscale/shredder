@@ -1,7 +1,8 @@
+
 "use client";
 
 import type { FC } from 'react';
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import type { WordEntry } from '@/lib/puzzle-generator';
 import { cn } from '@/lib/utils';
 
@@ -26,7 +27,7 @@ export const WordSearchGrid: FC<WordSearchGridProps> = ({ grid, wordsData, onWor
   // Precompute word lookups for efficiency
   const wordMap = React.useMemo(() => {
     const map = new Map<string, WordEntry>();
-    wordsData.forEach(word => map.set(word.text, word));
+    wordsData.forEach(word => map.set(word.text, word)); // word.text is the grid text
     return map;
   }, [wordsData]);
 
@@ -35,9 +36,12 @@ export const WordSearchGrid: FC<WordSearchGridProps> = ({ grid, wordsData, onWor
     const dr = Math.sign(end.row - start.row);
     const dc = Math.sign(end.col - start.col);
 
-    // Check for valid line (horizontal, vertical, or diagonal)
     if (dr !== 0 && dc !== 0 && Math.abs(end.row - start.row) !== Math.abs(end.col - start.col)) {
-      return []; // Not a valid line
+      // This check is for current interactive selection to ensure it's a straight line
+      // For reconstructing paths of already known words, this check might be too restrictive if start/end aren't perfectly aligned,
+      // but wordsData should have valid start/end.
+      // For current selection path:
+      if (isSelecting) return []; // Not a valid line for active selection
     }
     
     let r = start.row;
@@ -48,8 +52,7 @@ export const WordSearchGrid: FC<WordSearchGridProps> = ({ grid, wordsData, onWor
       if (r === end.row && c === end.col) break;
       r += dr;
       c += dc;
-       // Safety break for unexpected conditions, though Math.sign should handle it
-      if (path.length > Math.max(grid.length, grid[0]?.length || 0) * 2) break;
+      if (path.length > Math.max(grid.length, grid[0]?.length || 0) * 2) break; // Safety break
     }
     return path;
   };
@@ -66,25 +69,37 @@ export const WordSearchGrid: FC<WordSearchGridProps> = ({ grid, wordsData, onWor
     }
   };
 
-  const handleMouseUp = () => {
+  const handleMouseUp = useCallback(() => {
     if (isSelecting && startCell && currentPath.length > 0) {
       const selectedWord = currentPath.map(cell => grid[cell.row][cell.col]).join('');
       const reversedSelectedWord = selectedWord.split('').reverse().join('');
 
-      if (wordMap.has(selectedWord) && !foundWords.has(selectedWord)) {
-        onWordFound(selectedWord);
-      } else if (wordMap.has(reversedSelectedWord) && !foundWords.has(reversedSelectedWord)) {
-        onWordFound(reversedSelectedWord);
+      // Check against wordMap (derived from wordsData which has .text for grid)
+      // And ensure it's not already in foundWords (which stores grid text from onWordFound)
+      const wordEntry = wordMap.get(selectedWord);
+      const reversedWordEntry = wordMap.get(reversedSelectedWord);
+
+      if (wordEntry && !foundWords.has(selectedWord)) {
+        onWordFound(selectedWord); // Pass the grid text
+      } else if (reversedWordEntry && !foundWords.has(reversedSelectedWord)) {
+        // This means user selected "backwards" to form a word that is stored "forwards" in wordMap
+        onWordFound(reversedSelectedWord); // Pass the grid text (which is reversedSelectedWord here)
       }
     }
     setIsSelecting(false);
     setStartCell(null);
     setCurrentPath([]);
-  };
+  }, [
+    isSelecting, startCell, currentPath, // local state
+    grid, wordMap, foundWords, onWordFound, // props or derived from props
+    setIsSelecting, setStartCell, setCurrentPath // setters
+  ]);
   
   useEffect(() => {
     const handleMouseUpGlobal = () => {
-      if (isSelecting) {
+      // `isSelecting` here is from the closure of when this effect was set up.
+      // `handleMouseUp` is the memoized callback from that same render.
+      if (isSelecting) { 
         handleMouseUp();
       }
     };
@@ -92,8 +107,7 @@ export const WordSearchGrid: FC<WordSearchGridProps> = ({ grid, wordsData, onWor
     return () => {
       window.removeEventListener('mouseup', handleMouseUpGlobal);
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isSelecting, startCell, currentPath, grid, wordMap, onWordFound]);
+  }, [isSelecting, handleMouseUp]); // Use memoized handleMouseUp in dependencies
 
 
   const isCellInPath = (row: number, col: number, path: CellState[]) => {
@@ -101,10 +115,16 @@ export const WordSearchGrid: FC<WordSearchGridProps> = ({ grid, wordsData, onWor
   };
 
   const isCellInFoundWord = (row: number, col: number) => {
-    for (const word of foundWords) {
-      const wordData = wordMap.get(word);
+    for (const word of foundWords) { // `word` is grid text from foundWords set
+      const wordData = wordMap.get(word); // `wordMap` is keyed by grid text
       if (wordData) {
+        // For `getPathCells` here, we don't need the interactive selection check.
+        // We are reconstructing a known word's path.
+        const originalIsSelecting = isSelecting; // Temporarily override for path reconstruction
+        (isSelecting as any) = false; // Hack to bypass the check in getPathCells
         const path = getPathCells(wordData.start, wordData.end);
+        (isSelecting as any) = originalIsSelecting; // Restore
+
         if (isCellInPath(row, col, path)) {
           return true;
         }
@@ -117,7 +137,7 @@ export const WordSearchGrid: FC<WordSearchGridProps> = ({ grid, wordsData, onWor
     return <p className="text-muted-foreground">Puzzle grid not available.</p>;
   }
 
-  const cellSize = `min(calc(80vw / ${grid[0].length}), calc(80vh / ${grid.length}), 3rem)`; // Responsive cell size
+  const cellSize = `min(calc(80vw / ${grid[0].length}), calc(80vh / ${grid.length}), 3rem)`;
 
   return (
     <div
@@ -127,46 +147,55 @@ export const WordSearchGrid: FC<WordSearchGridProps> = ({ grid, wordsData, onWor
         gridTemplateColumns: `repeat(${grid[0].length}, minmax(0, 1fr))`,
         gap: '2px',
         aspectRatio: `${grid[0].length} / ${grid.length}`,
-        width: `calc(${grid[0].length} * (${cellSize}) + ${grid[0].length * 2}px + 4px)`, // Approximate width
+        width: `calc(${grid[0].length} * (${cellSize}) + ${grid[0].length * 2}px + 4px)`,
         maxWidth: '100%',
       }}
-      onMouseLeave={handleMouseUp} // If mouse leaves grid while selecting
+      onMouseLeave={handleMouseUp}
     >
       {grid.map((rowArr, rowIndex) =>
         rowArr.map((letter, colIndex) => {
           const cellInCurrentPath = isSelecting && isCellInPath(rowIndex, colIndex, currentPath);
-          const cellInFoundWord = isCellInFoundWord(rowIndex, colIndex);
+          const cellInFoundWordVal = isCellInFoundWord(rowIndex, colIndex);
           return (
             <div
               key={`${rowIndex}-${colIndex}`}
               className={cn(
                 "flex items-center justify-center aspect-square rounded-sm text-foreground font-medium transition-all duration-150 ease-in-out",
                 "border border-secondary",
-                cellInCurrentPath && !cellInFoundWord && "bg-primary/50 scale-105",
-                cellInFoundWord && "bg-accent text-accent-foreground scale-105",
-                !cellInCurrentPath && !cellInFoundWord && "hover:bg-primary/20"
+                cellInCurrentPath && !cellInFoundWordVal && "bg-primary/50 scale-105",
+                cellInFoundWordVal && "bg-accent text-accent-foreground scale-105",
+                !cellInCurrentPath && !cellInFoundWordVal && "hover:bg-primary/20"
               )}
               style={{ 
-                fontSize: `max(10px, calc(${cellSize} / 2.5))`, // Responsive font size
+                fontSize: `max(10px, calc(${cellSize} / 2.5))`,
               }}
               onMouseDown={() => handleMouseDown(rowIndex, colIndex)}
               onMouseEnter={() => handleMouseEnter(rowIndex, colIndex)}
               onTouchStart={(e) => {
                 const touch = e.touches[0];
                 const target = document.elementFromPoint(touch.clientX, touch.clientY);
-                if (target === e.currentTarget) { // Ensure touch is on this specific cell
+                if (target === e.currentTarget) {
                   handleMouseDown(rowIndex, colIndex);
                 }
               }}
               onTouchMove={(e) => {
-                 if (!isSelecting) return;
+                 if (!isSelecting || !startCell) return;
                  const touch = e.touches[0];
-                 const target = document.elementFromPoint(touch.clientX, touch.clientY);
-                 if (target && target.parentElement === gridRef.current) {
-                   const targetRowIndex = Array.from(target.parentElement.children).indexOf(target as HTMLElement) % grid[0].length; // This is tricky, need better way
-                   // Simpler: Find row/col from target's dataset or iterate, or use refs for each cell (less performant)
-                   // For now, this part of touch move interaction is simplified. A robust solution would involve cell dimensions.
-                   // This simplified approach relies on mouseEnter logic which might not fire correctly for touch.
+                 const element = document.elementFromPoint(touch.clientX, touch.clientY);
+                 
+                 // Attempt to find which cell the touch is over. This is a simplified approach.
+                 // A more robust method would involve calculating cell boundaries.
+                 if (element && gridRef.current?.contains(element)) {
+                    const cells = Array.from(gridRef.current.children);
+                    const cellIndex = cells.indexOf(element);
+                    if (cellIndex !== -1) {
+                        const numCols = grid[0].length;
+                        const r = Math.floor(cellIndex / numCols);
+                        const c = cellIndex % numCols;
+                        if (r >= 0 && r < grid.length && c >=0 && c < numCols) {
+                           handleMouseEnter(r,c);
+                        }
+                    }
                  }
               }}
               onTouchEnd={handleMouseUp}
@@ -179,3 +208,4 @@ export const WordSearchGrid: FC<WordSearchGridProps> = ({ grid, wordsData, onWor
     </div>
   );
 };
+
