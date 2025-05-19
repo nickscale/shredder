@@ -2,13 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-@font-face {
-  font-family: 'Coral Pixels';
-  src: url('/fonts/CoralPixels-Regular.woff2') format('woff2'); /* Ensure CoralPixels-Regular.woff2 is in public/fonts/ */
-  font-weight: normal;
-  font-style: normal;
-  font-display: swap;
-}
+/* @font-face for local Coral Pixels removed */
 
 @layer base {
   :root {
