@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Form, FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Loader2, SearchCode } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 
 const formSchema = z.object({
   url: z.string().url({ message: "Please enter a valid URL." }),
@@ -38,8 +38,7 @@ export const UrlInputForm: FC<UrlInputFormProps> = ({ onSubmit, isLoading }) => 
     <Card className="w-full max-w-lg shadow-lg">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-2xl text-primary">
-          <SearchCode className="h-8 w-8" />
-          {/* Text "Enter Webpage URL" removed */}
+          {/* Icon removed */}
         </CardTitle>
       </CardHeader>
       <CardContent>
