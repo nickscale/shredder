@@ -12,7 +12,7 @@ import { AlertTriangle, BookOpenText, Loader2 } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 
 const REQUIRED_WORDS_FOR_PUZZLE = 10;
-const MAX_WORDS_TO_PROCESS_FROM_AI = 50; // Increased from 20
+const MAX_WORDS_TO_PROCESS_FROM_AI = 100; // Increased from 50
 const MIN_WORD_LENGTH = 4;
 
 export default function HomePage() {
@@ -90,6 +90,7 @@ export default function HomePage() {
 
       setPuzzleData(generatedPuzzle);
       
+      // Only add successfully placed words to the exclusion list
       const newUsedWordsForUrl = new Set([...currentExcludedWordsSet, ...generatedPuzzle.placedWords.map(pw => pw.originalText)]);
       setUsedWordsByUrl(prev => ({
         ...prev,
