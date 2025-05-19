@@ -1,11 +1,12 @@
+
 "use client";
 
 import { useState } from 'react';
 import { UrlInputForm } from '@/components/word-search/UrlInputForm';
 import { WordSearchGrid } from '@/components/word-search/WordSearchGrid';
 import { WordList } from '@/components/word-search/WordList';
-import { extractMeaningfulWords } from '@/ai/flows/extract-meaningful-words';
-import { generatePuzzle, type PuzzleGenerationResult, type WordEntry as PuzzleWordEntry } from '@/lib/puzzle-generator';
+import { extractMeaningfulWords, type ExtractMeaningfulWordsInput } from '@/ai/flows/extract-meaningful-words';
+import { generatePuzzle, type PuzzleGenerationResult } from '@/lib/puzzle-generator';
 import { Card, CardContent } from '@/components/ui/card';
 import { AlertTriangle, BookOpenText, Loader2 } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
@@ -16,6 +17,7 @@ export default function HomePage() {
   
   const [puzzleData, setPuzzleData] = useState<PuzzleGenerationResult | null>(null);
   const [foundWords, setFoundWords] = useState<Set<string>>(new Set());
+  const [usedWordsByUrl, setUsedWordsByUrl] = useState<Record<string, Set<string>>>({});
   const { toast } = useToast();
 
   const handleUrlSubmit = async (url: string) => {
@@ -25,31 +27,33 @@ export default function HomePage() {
     setFoundWords(new Set());
 
     try {
-      const { words: extractedRawWords } = await extractMeaningfulWords({ url });
+      const currentExcludedWordsSet = usedWordsByUrl[url] || new Set<string>();
+      const excludedWordsArray = Array.from(currentExcludedWordsSet);
+
+      const aiInput: ExtractMeaningfulWordsInput = { url, excludedWords: excludedWordsArray };
+      const { words: extractedRawWords } = await extractMeaningfulWords(aiInput);
       
       if (!extractedRawWords || extractedRawWords.length === 0) {
-        setErrorMessage("No meaningful words could be extracted from the webpage. Try a different URL.");
+        setErrorMessage("No meaningful words could be extracted from the webpage, or all meaningful words have been used. Try a different URL or reset if you want to see previous words again.");
         toast({
           title: "Extraction Failed",
-          description: "No meaningful words found.",
+          description: "No new meaningful words found.",
           variant: "destructive",
         });
         setIsLoading(false);
         return;
       }
 
-      // Filter and normalize words
       const minWordLength = 3;
-      const maxWords = 25; // Limit number of words for puzzle complexity
+      const maxWords = 25; 
       const processedWords = extractedRawWords
         .map(word => word.trim().toUpperCase())
-        .filter(word => word.length >= minWordLength && /^[A-Z]+$/.test(word)) // Only letters
-        .filter((word, index, self) => self.indexOf(word) === index) // Unique words
+        .filter(word => word.length >= minWordLength && /^[A-Z]+$/.test(word)) 
+        .filter((word, index, self) => self.indexOf(word) === index) 
         .slice(0, maxWords);
 
-
       if (processedWords.length === 0) {
-        setErrorMessage(`No words longer than ${minWordLength-1} letters found. Try a different URL or page with more text content.`);
+        setErrorMessage(`No words longer than ${minWordLength-1} letters found after filtering. Try a different URL or page with more text content.`);
         toast({
           title: "Processing Failed",
           description: `No suitable words found after filtering.`,
@@ -63,6 +67,13 @@ export default function HomePage() {
           title: "Words Extracted!",
           description: `${processedWords.length} words ready for puzzle generation.`,
       });
+
+      // Update used words for this URL
+      const newUsedWordsForUrl = new Set([...currentExcludedWordsSet, ...processedWords]);
+      setUsedWordsByUrl(prev => ({
+        ...prev,
+        [url]: newUsedWordsForUrl,
+      }));
 
       const generatedPuzzle = generatePuzzle(processedWords, minWordLength);
       
