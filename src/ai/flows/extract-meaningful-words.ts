@@ -31,9 +31,10 @@ const prompt = ai.definePrompt({
   name: 'extractMeaningfulWordsPrompt',
   input: {schema: ExtractMeaningfulWordsInputSchema},
   output: {schema: ExtractMeaningfulWordsOutputSchema},
-  prompt: `You are an expert content analyst. Your task is to extract meaningful and relevant keywords from the content of a webpage.
+  prompt: `You are an expert content analyst. Your task is to extract meaningful and relevant keywords from the content of the webpage specified by the URL.
 
-Consider the context of the webpage and identify words that are central to the main topic, filtering out common words and HTML tags.
+Please analyze the entire text content of the page. Identify words that are central to the main topic, filtering out common words (like 'the', 'a', 'is') and any HTML tags or code.
+Aim to extract a comprehensive list of keywords. If the page has sufficient content, please provide at least 50 to 100 keywords.
 
 {{#if excludedWords.length}}
 The following words have been used previously for this URL. Please try to provide a DIFFERENT set of meaningful keywords and AVOID these if possible:
@@ -42,7 +43,7 @@ The following words have been used previously for this URL. Please try to provid
 {{/each}}
 {{/if}}
 
-Return a JSON array containing only the meaningful keywords.
+Return a JSON array of the extracted meaningful keywords.
 
 Webpage URL: {{{url}}}`,
 });
