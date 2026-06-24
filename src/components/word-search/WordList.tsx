@@ -15,13 +15,7 @@ export const WordList: FC<WordListProps> = ({ words, foundWords }) => {
 
   return (
     <Card className="shadow-lg h-full">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-xl text-primary">
-          <ListChecks className="h-6 w-6" />
-          Words to Find
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
+      <CardContent className="pt-6">
         {sortedWords.length === 0 ? (
           <p className="text-muted-foreground">No words to display.</p>
         ) : (
@@ -32,7 +26,7 @@ export const WordList: FC<WordListProps> = ({ words, foundWords }) => {
                   key={word}
                   className={`text-base transition-colors duration-300 ${
                     foundWords.has(word)
-                      ? 'line-through text-muted-foreground'
+                      ? 'line-through text-muted-foreground decoration-primary decoration-2'
                       : 'text-foreground'
                   }`}
                 >

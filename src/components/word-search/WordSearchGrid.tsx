@@ -16,13 +16,16 @@ interface WordSearchGridProps {
   wordsData: WordEntry[]; // Contains original text and positions
   onWordFound: (word: string) => void;
   foundWords: Set<string>;
+  onInteraction?: () => void;
 }
 
-export const WordSearchGrid: FC<WordSearchGridProps> = ({ grid, wordsData, onWordFound, foundWords }) => {
+export const WordSearchGrid: FC<WordSearchGridProps> = ({ grid, wordsData, onWordFound, foundWords, onInteraction }) => {
   const [isSelecting, setIsSelecting] = useState(false);
   const [startCell, setStartCell] = useState<CellState | null>(null);
   const [currentPath, setCurrentPath] = useState<CellState[]>([]);
   const gridRef = useRef<HTMLDivElement>(null);
+
+  const isCompleted = foundWords.size === wordsData.length && wordsData.length > 0;
 
   // Precompute word lookups for efficiency
   const wordMap = React.useMemo(() => {
@@ -72,6 +75,10 @@ export const WordSearchGrid: FC<WordSearchGridProps> = ({ grid, wordsData, onWor
   }, [grid]); // grid dependency for maxPathLength calculation
 
   const handleMouseDown = (row: number, col: number) => {
+    if (isCompleted) return; // Prevent selection after board completion
+    if (onInteraction) {
+      setTimeout(onInteraction, 0); // Defer to prevent blocking DOM pointer capture
+    }
     setIsSelecting(true);
     setStartCell({ row, col });
     setCurrentPath([{ row, col }]);
@@ -183,14 +190,18 @@ export const WordSearchGrid: FC<WordSearchGridProps> = ({ grid, wordsData, onWor
             <div
               key={`${rowIndex}-${colIndex}`}
               className={cn(
-                "flex items-center justify-center aspect-square rounded-sm text-foreground font-medium transition-all duration-150 ease-in-out",
+                "flex items-center justify-center aspect-square rounded-sm text-foreground font-medium transition-all duration-150 ease-out",
                 "border border-secondary",
-                cellInCurrentPath && !cellInFoundWordVal && "bg-primary/50 scale-105",
+                cellInCurrentPath && !cellInFoundWordVal && !isCompleted && "bg-primary/50 scale-105",
                 cellInFoundWordVal && "bg-accent text-accent-foreground scale-105",
-                !cellInCurrentPath && !cellInFoundWordVal && "hover:bg-primary/20"
+                cellInFoundWordVal && !isCompleted && "animate-flash-gold",
+                !cellInCurrentPath && !cellInFoundWordVal && "hover:bg-primary/20",
+                isCompleted && cellInFoundWordVal && "animate-win-word",
+                isCompleted && !cellInFoundWordVal && "animate-win-filler"
               )}
               style={{ 
                 fontSize: `max(10px, calc(${cellSize} / 2.5))`,
+                animationDelay: isCompleted ? `${(rowIndex + colIndex) * 60}ms` : undefined,
               }}
               onMouseDown={() => handleMouseDown(rowIndex, colIndex)}
               onMouseEnter={() => handleMouseEnter(rowIndex, colIndex)}
@@ -199,8 +210,8 @@ export const WordSearchGrid: FC<WordSearchGridProps> = ({ grid, wordsData, onWor
                 e.preventDefault(); // Prevent default touch actions like scrolling
                 const touch = e.touches[0];
                 const targetElement = document.elementFromPoint(touch.clientX, touch.clientY);
-                // Ensure the touch event started on this specific cell div
-                if (targetElement === e.currentTarget) {
+                // Ensure the touch event started on this specific cell div or its children
+                if (targetElement && (targetElement === e.currentTarget || e.currentTarget.contains(targetElement))) {
                     handleMouseDown(rowIndex, colIndex);
                 }
               }}
